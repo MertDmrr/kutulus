@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KUTULUŞ</title>
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1626; color: #e8eef5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    h1 { margin: 4px 0 12px; font-size: 28px; letter-spacing: 2px; }
+    #oyun { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 2px solid #40c8e6; border-radius: 10px; overflow: hidden; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #000; }
+    #yukleme { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    #bar { width: 40%; height: 12px; border: 2px solid #40c8e6; border-radius: 6px; overflow: hidden; }
+    #dolgu { width: 0; height: 100%; background: #40c8e6; }
+    #tamekran { margin-top: 10px; padding: 8px 16px; background: transparent; color: #e8eef5; border: 2px solid #40c8e6; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    #tamekran:hover { background: #40c8e6; color: #0b1626; }
+    h2 { font-size: 20px; margin: 20px 0 8px; }
+    table { border-collapse: collapse; }
+    td { padding: 4px 18px 4px 0; font-size: 16px; }
+    td:first-child { color: #40c8e6; font-weight: 700; white-space: nowrap; }
+    p { font-size: 15px; line-height: 1.5; max-width: 900px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>KUTULUŞ</h1>
+    <div id="oyun">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="yukleme"><div>Yükleniyor...</div><div id="bar"><div id="dolgu"></div></div></div>
+    </div>
+    <button id="tamekran">Tam ekran</button>
+
+    <h2>Nasıl oynanır</h2>
+    <p>Oyun ekranına bir kez tıkla, fare oyuna kilitlenir. 6 dakika dolmadan 5 kontrol kulesini cıvata fırlatıcıyla yık. YEZDAN ve KARGU robotlarına dikkat et; cıvata ve tamir kiti topla, lavdan uzak dur.</p>
+    <table>
+      <tr><td>WASD</td><td>Hareket</td></tr>
+      <tr><td>Shift</td><td>Koş</td></tr>
+      <tr><td>Space</td><td>Zıpla</td></tr>
+      <tr><td>Fare</td><td>Etrafa bak</td></tr>
+      <tr><td>Sol tık</td><td>Cıvata fırlat</td></tr>
+      <tr><td>Sağ tık</td><td>Yakından nişan al</td></tr>
+      <tr><td>E</td><td>Yakındakini it</td></tr>
+      <tr><td>C / Ctrl</td><td>Kay (kayarken hasar almazsın)</td></tr>
+      <tr><td>Esc / P</td><td>Duraklat</td></tr>
+    </table>
+    <p>Bilgisayarda Chrome veya Edge ile oynanması önerilir.</p>
+  </main>
+  <script>
+    var canvas = document.getElementById("unity-canvas");
+    var config = {
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "MRT",
+      productName: "KUTULUS",
+      productVersion: "0.1.0"
+    };
+    var script = document.createElement("script");
+    script.src = "Build/WebGL.loader.js";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.getElementById("dolgu").style.width = (100 * p) + "%";
+      }).then(function (unity) {
+        document.getElementById("yukleme").style.display = "none";
+        document.getElementById("tamekran").onclick = function () { unity.SetFullscreen(1); };
+      }).catch(function (e) { alert(e); });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
