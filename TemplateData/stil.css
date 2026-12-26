@@ -22,3 +22,7 @@ h1 span { color: #ff9b3d; }
 #dolu { width: 0; height: 100%; background: #ff9b3d; box-shadow: 0 0 14px rgba(255,155,61,.8); transition: width .25s; }
 #yuzde { font: 800 clamp(15px, 1.6vw, 24px)/1 Orbitron, sans-serif; letter-spacing: .08em; text-shadow: 0 1px 8px #000; }
 #uyari { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: 90%; padding: 10px 18px; background: #6a1a13; color: #fff; font-size: 18px; display: none; }
+#don { display: none; padding: .55em 1.8em .6em; border: 2px solid #ff9b3d; border-radius: 6px; background: rgba(16,9,12,.72); color: #ffe3bf; font: 700 clamp(18px, 2vw, 28px)/1 Rajdhani, sans-serif; cursor: pointer; }
+#don:hover, #don:focus-visible { background: #ff9b3d; color: #1a0e10; outline: none; }
+#yukleme.kapali #don { display: block; }
+#yukleme.kapali #cubuk, #yukleme.kapali #yuzde { display: none; }

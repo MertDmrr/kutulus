@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KUTULUŞ</title>
 <link rel="icon" type="image/png" href="TemplateData/simge.png">
-<link rel="stylesheet" href="TemplateData/stil.css">
+<link rel="stylesheet" href="TemplateData/stil.css?v=3">
 </head>
 <body>
 <div class="sokak"></div>
@@ -13,14 +13,14 @@
 <header><h1>KUTU<span>LUŞ</span></h1><button id="tam">Tam ekran</button></header>
 <div id="kutu">
   <canvas id="oyun" width="1280" height="720" tabindex="-1"></canvas>
-  <div id="yukleme"><div id="cubuk"><div id="dolu"></div></div><div id="yuzde">%0</div></div>
+  <div id="yukleme"><div id="cubuk"><div id="dolu"></div></div><div id="yuzde">%0</div><button id="don">Oyuna dön</button></div>
   <div id="uyari"></div>
 </div>
 <script>
 var tuval = document.getElementById("oyun"), kutu = document.getElementById("kutu"), ekran = document.getElementById("yukleme"), yuzde = document.getElementById("yuzde"), dolu = document.getElementById("dolu"), uyari = document.getElementById("uyari"), oyun = null;
 
 // GitHub'in dosya siniri icin veri dosyasi parcalanabilir; yayinlarken parca sayisi yazilir (0: tek dosya)
-var PARCA = 2, VERI = "Build/kutulus.data.unityweb", PAY = 0;
+var PARCA = 2, VERI = "Build_3/kutulus.data.unityweb", PAY = 0;
 
 function uyar(yazi) { uyari.textContent = yazi; uyari.style.display = "block"; }
 function ilerle(p) { p = Math.max(0, Math.min(1, p)); dolu.style.width = (p * 100).toFixed(1) + "%"; yuzde.textContent = "%" + Math.round(p * 100); }
@@ -46,8 +46,8 @@ async function basla() {
   var ayar = {
     arguments: [],
     dataUrl: VERI,
-    frameworkUrl: "Build/kutulus.framework.js.unityweb",
-    codeUrl: "Build/kutulus.wasm.unityweb",
+    frameworkUrl: "Build_3/kutulus.framework.js.unityweb",
+    codeUrl: "Build_3/kutulus.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "MRT",
     productName: "KUTULUS",
@@ -66,8 +66,18 @@ window.addEventListener("keydown", function (e) { if ([" ", "ArrowUp", "ArrowDow
 window.addEventListener("resize", function () { if (oyun) oyun.Module.devicePixelRatio = oran(); });
 document.getElementById("tam").onclick = function () { if (oyun) oyun.SetFullscreen(1); };
 
+// menudeki CIKIS: oyunu kapatir, tam ekrandan cikar, kapagi ve "Oyuna don" dugmesini gosterir
+window.oyunKapat = function () {
+  var o = oyun; if (!o) return; oyun = null;
+  if (document.pointerLockElement) document.exitPointerLock();
+  if (document.fullscreenElement) document.exitFullscreen();
+  ekran.classList.add("kapali"); ekran.classList.remove("bitti"); document.getElementById("don").focus();
+  setTimeout(function () { o.Quit().catch(function () { }); }, 300);
+};
+document.getElementById("don").onclick = function () { location.reload(); };
+
 var betik = document.createElement("script");
-betik.src = "Build/kutulus.loader.js";
+betik.src = "Build_3/kutulus.loader.js";
 betik.onerror = function () { uyar("Oyun dosyaları bulunamadı."); };
 betik.onload = function () { basla().catch(function (h) { uyar("Oyun açılamadı: " + (h.message || h)); }); };
 document.body.appendChild(betik);
