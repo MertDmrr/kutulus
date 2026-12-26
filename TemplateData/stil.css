@@ -1,0 +1,24 @@
+@font-face { font-family: Orbitron; src: url("baslik.ttf"); }
+@font-face { font-family: Rajdhani; src: url("yazi.ttf"); }
+/* Sayfa, oyunun menusundeki sokagin devamidir: sokak.jpg ayni kameradan 1.9 kat genis cekildi, oyun penceresinin tam arkasina oturur. */
+:root { --ust: clamp(48px, 7.2vh, 70px); --alt: clamp(26px, 5vh, 50px); --en: min(1560px, calc(100vw - 2 * clamp(14px, 11.5vw, 260px)), calc((100vh - var(--ust) - var(--alt)) * 16 / 9)); --boy: calc(var(--en) * 9 / 16); --orta: calc(var(--ust) + (100vh - var(--ust) - var(--alt)) / 2); }
+* { box-sizing: border-box; }
+html { background: #0b080c; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: Rajdhani, sans-serif; color: #fff0da; }
+.sokak { position: fixed; left: 50%; top: var(--orta); width: calc(var(--en) * 1.9); height: calc(var(--boy) * 1.9); transform: translate(-50%, -50%); background: url("sokak.jpg") center / 100% 100%; z-index: -2; box-shadow: 0 0 0 100vmax #0b080c; }
+#kor { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; transition: opacity 1s; }
+
+header { position: fixed; left: 0; right: 0; top: 0; height: var(--ust); padding: 0 clamp(18px, 2.4vw, 46px); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(rgba(8,5,9,.62), rgba(8,5,9,0)); }
+h1 { margin: 0; font: 800 clamp(22px, 3.7vh, 36px)/1 Orbitron, sans-serif; letter-spacing: .08em; text-shadow: 0 2px 10px rgba(0,0,0,.75); }
+h1 span { color: #ff9b3d; }
+#tam { padding: .5em 1.2em .55em; border: 2px solid #ff9b3d; border-radius: 6px; background: rgba(16,9,12,.55); color: #ffe3bf; font: 700 clamp(15px, 2.1vh, 20px)/1 Rajdhani, sans-serif; cursor: pointer; }
+#tam:hover, #tam:focus-visible { background: #ff9b3d; color: #1a0e10; outline: none; }
+
+#kutu { position: fixed; left: 50%; top: var(--orta); width: var(--en); height: var(--boy); transform: translate(-50%, -50%); background: #0b080c; box-shadow: 0 0 0 2px #ffb266, 0 0 0 7px rgba(12,7,9,.82), 0 0 34px 6px rgba(255,140,60,.26), 0 26px 80px 18px rgba(0,0,0,.72); }
+#oyun { width: 100%; height: 100%; display: block; background: #0b080c; outline: none; }
+#yukleme { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding-bottom: 5.4%; background: linear-gradient(rgba(8,5,9,0) 55%, rgba(8,5,9,.72)), url("arka.jpg") center / 100% 100%; transition: opacity .9s; }
+#yukleme.bitti { opacity: 0; pointer-events: none; }
+#cubuk { width: 46%; height: 5px; background: rgba(255,240,218,.22); }
+#dolu { width: 0; height: 100%; background: #ff9b3d; box-shadow: 0 0 14px rgba(255,155,61,.8); transition: width .25s; }
+#yuzde { font: 800 clamp(15px, 1.6vw, 24px)/1 Orbitron, sans-serif; letter-spacing: .08em; text-shadow: 0 1px 8px #000; }
+#uyari { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: 90%; padding: 10px 18px; background: #6a1a13; color: #fff; font-size: 18px; display: none; }

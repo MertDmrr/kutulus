@@ -1,75 +1,93 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KUTULUŞ</title>
-  <link rel="shortcut icon" href="TemplateData/favicon.ico">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0b1626; color: #e8eef5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 1280px; margin: 0 auto; padding: 16px; }
-    h1 { margin: 4px 0 12px; font-size: 28px; letter-spacing: 2px; }
-    #oyun { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 2px solid #40c8e6; border-radius: 10px; overflow: hidden; }
-    #unity-canvas { width: 100%; height: 100%; display: block; background: #000; }
-    #yukleme { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-    #bar { width: 40%; height: 12px; border: 2px solid #40c8e6; border-radius: 6px; overflow: hidden; }
-    #dolgu { width: 0; height: 100%; background: #40c8e6; }
-    #tamekran { margin-top: 10px; padding: 8px 16px; background: transparent; color: #e8eef5; border: 2px solid #40c8e6; border-radius: 8px; font-size: 15px; cursor: pointer; }
-    #tamekran:hover { background: #40c8e6; color: #0b1626; }
-    h2 { font-size: 20px; margin: 20px 0 8px; }
-    table { border-collapse: collapse; }
-    td { padding: 4px 18px 4px 0; font-size: 16px; }
-    td:first-child { color: #40c8e6; font-weight: 700; white-space: nowrap; }
-    p { font-size: 15px; line-height: 1.5; max-width: 900px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUTULUŞ</title>
+<link rel="icon" type="image/png" href="TemplateData/simge.png">
+<link rel="stylesheet" href="TemplateData/stil.css">
 </head>
 <body>
-  <main>
-    <h1>KUTULUŞ</h1>
-    <div id="oyun">
-      <canvas id="unity-canvas" tabindex="-1"></canvas>
-      <div id="yukleme"><div>Yükleniyor...</div><div id="bar"><div id="dolgu"></div></div></div>
-    </div>
-    <button id="tamekran">Tam ekran</button>
+<div class="sokak"></div>
+<canvas id="kor"></canvas>
+<header><h1>KUTU<span>LUŞ</span></h1><button id="tam">Tam ekran</button></header>
+<div id="kutu">
+  <canvas id="oyun" width="1280" height="720" tabindex="-1"></canvas>
+  <div id="yukleme"><div id="cubuk"><div id="dolu"></div></div><div id="yuzde">%0</div></div>
+  <div id="uyari"></div>
+</div>
+<script>
+var tuval = document.getElementById("oyun"), kutu = document.getElementById("kutu"), ekran = document.getElementById("yukleme"), yuzde = document.getElementById("yuzde"), dolu = document.getElementById("dolu"), uyari = document.getElementById("uyari"), oyun = null;
 
-    <h2>Nasıl oynanır</h2>
-    <p>Oyun ekranına bir kez tıkla, fare oyuna kilitlenir. 6 dakika dolmadan 5 kontrol kulesini cıvata fırlatıcıyla yık. YEZDAN ve KARGU robotlarına dikkat et; cıvata ve tamir kiti topla, lavdan uzak dur.</p>
-    <table>
-      <tr><td>WASD</td><td>Hareket</td></tr>
-      <tr><td>Shift</td><td>Koş</td></tr>
-      <tr><td>Space</td><td>Zıpla</td></tr>
-      <tr><td>Fare</td><td>Etrafa bak</td></tr>
-      <tr><td>Sol tık</td><td>Cıvata fırlat</td></tr>
-      <tr><td>Sağ tık</td><td>Yakından nişan al</td></tr>
-      <tr><td>E</td><td>Yakındakini it</td></tr>
-      <tr><td>C / Ctrl</td><td>Kay (kayarken hasar almazsın)</td></tr>
-      <tr><td>Esc / P</td><td>Duraklat</td></tr>
-    </table>
-    <p>Bilgisayarda Chrome veya Edge ile oynanması önerilir.</p>
-  </main>
-  <script>
-    var canvas = document.getElementById("unity-canvas");
-    var config = {
-      dataUrl: "Build/WebGL.data.unityweb",
-      frameworkUrl: "Build/WebGL.framework.js.unityweb",
-      codeUrl: "Build/WebGL.wasm.unityweb",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "MRT",
-      productName: "KUTULUS",
-      productVersion: "0.1.0"
-    };
-    var script = document.createElement("script");
-    script.src = "Build/WebGL.loader.js";
-    script.onload = function () {
-      createUnityInstance(canvas, config, function (p) {
-        document.getElementById("dolgu").style.width = (100 * p) + "%";
-      }).then(function (unity) {
-        document.getElementById("yukleme").style.display = "none";
-        document.getElementById("tamekran").onclick = function () { unity.SetFullscreen(1); };
-      }).catch(function (e) { alert(e); });
-    };
-    document.body.appendChild(script);
-  </script>
+// GitHub'in dosya siniri icin veri dosyasi parcalanabilir; yayinlarken parca sayisi yazilir (0: tek dosya)
+var PARCA = 2, VERI = "Build/kutulus.data.unityweb", PAY = 0;
+
+function uyar(yazi) { uyari.textContent = yazi; uyari.style.display = "block"; }
+function ilerle(p) { p = Math.max(0, Math.min(1, p)); dolu.style.width = (p * 100).toFixed(1) + "%"; yuzde.textContent = "%" + Math.round(p * 100); }
+
+// cok buyuk ekranlarda (Retina, 4K) cizim boyutunu sinirlar: goruntu net kalir, oyun kasmaz
+function oran() {
+  var w = Math.max(1, kutu.clientWidth), h = Math.max(1, kutu.clientHeight), d = window.devicePixelRatio || 1;
+  return Math.min(d, Math.max(1, Math.sqrt(2300000 / (w * h))));
+}
+
+async function parcalar() {
+  var top = 0, inen = 0, cevap = [];
+  for (var i = 0; i < PARCA; i++) { var c = await fetch(VERI + "." + i); if (!c.ok) throw new Error("dosya " + i + " inmedi"); top += +c.headers.get("Content-Length") || 0; cevap.push(c); }
+  var ham = [];
+  for (var j = 0; j < cevap.length; j++) {
+    var o = cevap[j].body.getReader();
+    for (;;) { var r = await o.read(); if (r.done) break; ham.push(r.value); inen += r.value.length; if (top) ilerle(inen / top * PAY); }
+  }
+  return URL.createObjectURL(new Blob(ham));
+}
+
+async function basla() {
+  var ayar = {
+    arguments: [],
+    dataUrl: VERI,
+    frameworkUrl: "Build/kutulus.framework.js.unityweb",
+    codeUrl: "Build/kutulus.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "MRT",
+    productName: "KUTULUS",
+    productVersion: "1.0.0",
+    devicePixelRatio: oran(),
+    showBanner: function (yazi, tur) { if (tur === "error") uyar(yazi); }
+  };
+  if (PARCA > 0) { PAY = 0.8; ayar.dataUrl = await parcalar(); ayar.cacheControl = function (u) { return u.indexOf("blob:") === 0 ? "no-store" : "must-revalidate"; }; }
+  oyun = await createUnityInstance(tuval, ayar, function (p) { ilerle(PAY + (1 - PAY) * p); });
+  ekran.classList.add("bitti"); document.body.classList.add("oyunda"); korDur = true; tuval.focus();
+}
+
+tuval.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+tuval.addEventListener("mousedown", function () { tuval.focus(); });
+window.addEventListener("keydown", function (e) { if ([" ", "ArrowUp", "ArrowDown", "Tab"].indexOf(e.key) >= 0) e.preventDefault(); });
+window.addEventListener("resize", function () { if (oyun) oyun.Module.devicePixelRatio = oran(); });
+document.getElementById("tam").onclick = function () { if (oyun) oyun.SetFullscreen(1); };
+
+var betik = document.createElement("script");
+betik.src = "Build/kutulus.loader.js";
+betik.onerror = function () { uyar("Oyun dosyaları bulunamadı."); };
+betik.onload = function () { basla().catch(function (h) { uyar("Oyun açılamadı: " + (h.message || h)); }); };
+document.body.appendChild(betik);
+
+// ucusan korlar ve hafif derinlik: yalniz yuklenirken calisir, oyun acilinca durur ki oyunu yavaslatmasin
+var korDur = false;
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var k = document.getElementById("kor"), c = k.getContext("2d"), n = [], son = 0;
+  function boy() { k.width = innerWidth; k.height = innerHeight; } boy(); addEventListener("resize", boy);
+  function yeni(p, ilk) { p.x = Math.random() * k.width; p.y = ilk ? Math.random() * k.height : k.height * 0.95; p.h = 22 + Math.random() * 62; p.s = Math.random() * 6.3; p.b = 0.8 + Math.random() * 1.9; p.o = 0.35 + Math.random() * 0.6; return p; }
+  for (var i = 0; i < 70; i++) n.push(yeni({}, true));
+  function ciz(t) {
+    if (korDur) { k.style.opacity = 0; return; }
+    var dt = Math.min(0.05, (t - son) / 1000); son = t; c.clearRect(0, 0, k.width, k.height);
+    for (var i = 0; i < n.length; i++) { var p = n[i]; p.y -= p.h * dt; p.x += Math.sin(t / 900 + p.s) * 16 * dt + 7 * dt; if (p.y < -8) yeni(p); var u = p.y / k.height; c.globalAlpha = p.o * Math.min(1, u * 1.7); c.fillStyle = u > 0.6 ? "#ffb24a" : "#ff7a2a"; c.beginPath(); c.arc(p.x, p.y, p.b, 0, 6.3); c.fill(); }
+    requestAnimationFrame(ciz);
+  }
+  requestAnimationFrame(ciz);
+})();
+</script>
 </body>
 </html>
