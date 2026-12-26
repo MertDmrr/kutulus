@@ -31,10 +31,9 @@ function oran() {
   return Math.min(d, Math.max(0.5, Math.sqrt(2100000 / (w * h))));
 }
 function olcule() { if (oyun) oyun.Module.devicePixelRatio = oran(); }
-// tam ekrana girince ve cikinca: boyut yenilenir, tuslar oyuna doner; destekleyen tarayicida ESC tam ekrandan atmaz, oyunu duraklatir (cikmak icin basili tutulur)
+// tam ekrana girince ve cikinca boyut yenilenir, tuslar oyuna doner. ESC tarayicinindir: tek basista tam ekrandan cikar, oyun kendiliginden duraklar.
 function tamDegisti() {
-  var tamda = document.fullscreenElement || document.webkitFullscreenElement; olcule(); setTimeout(olcule, 300); tuval.focus();
-  try { if (navigator.keyboard && navigator.keyboard.lock) { if (tamda) navigator.keyboard.lock(["Escape"]).catch(function () { }); else navigator.keyboard.unlock(); } } catch (h) { }
+  olcule(); setTimeout(olcule, 300); tuval.focus();
 }
 document.addEventListener("fullscreenchange", tamDegisti); document.addEventListener("webkitfullscreenchange", tamDegisti);
 
