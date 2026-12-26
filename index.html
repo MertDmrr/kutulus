@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KUTULUŞ</title>
 <link rel="icon" type="image/png" href="TemplateData/simge.png">
-<link rel="stylesheet" href="TemplateData/stil.css?v=5">
+<link rel="stylesheet" href="TemplateData/stil.css?v=6">
 </head>
 <body>
 <div class="sokak"></div>
@@ -20,7 +20,7 @@
 var tuval = document.getElementById("oyun"), kutu = document.getElementById("kutu"), ekran = document.getElementById("yukleme"), yuzde = document.getElementById("yuzde"), dolu = document.getElementById("dolu"), uyari = document.getElementById("uyari"), oyun = null;
 
 // GitHub'in dosya siniri icin veri dosyasi parcalanabilir; yayinlarken parca sayisi yazilir (0: tek dosya)
-var PARCA = 2, VERI = "Build_5/kutulus.data.unityweb", PAY = 0;
+var PARCA = 2, VERI = "Build_6/kutulus.data.unityweb", PAY = 0;
 
 function uyar(yazi) { uyari.textContent = yazi; uyari.style.display = "block"; }
 function ilerle(p) { p = Math.max(0, Math.min(1, p)); dolu.style.width = (p * 100).toFixed(1) + "%"; yuzde.textContent = "%" + Math.round(p * 100); }
@@ -53,8 +53,8 @@ async function basla() {
   var ayar = {
     arguments: [],
     dataUrl: VERI,
-    frameworkUrl: "Build_5/kutulus.framework.js.unityweb",
-    codeUrl: "Build_5/kutulus.wasm.unityweb",
+    frameworkUrl: "Build_6/kutulus.framework.js.unityweb",
+    codeUrl: "Build_6/kutulus.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "MRT",
     productName: "KUTULUS",
@@ -84,7 +84,7 @@ window.oyunKapat = function () {
 document.getElementById("don").onclick = function () { location.reload(); };
 
 var betik = document.createElement("script");
-betik.src = "Build_5/kutulus.loader.js";
+betik.src = "Build_6/kutulus.loader.js";
 betik.onerror = function () { uyar("Oyun dosyaları bulunamadı."); };
 betik.onload = function () { basla().catch(function (h) { uyar("Oyun açılamadı: " + (h.message || h)); }); };
 document.body.appendChild(betik);
