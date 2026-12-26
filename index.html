@@ -25,11 +25,18 @@ var PARCA = 2, VERI = "Build_4/kutulus.data.unityweb", PAY = 0;
 function uyar(yazi) { uyari.textContent = yazi; uyari.style.display = "block"; }
 function ilerle(p) { p = Math.max(0, Math.min(1, p)); dolu.style.width = (p * 100).toFixed(1) + "%"; yuzde.textContent = "%" + Math.round(p * 100); }
 
-// cok buyuk ekranlarda (Retina, 4K) cizim boyutunu sinirlar: goruntu net kalir, oyun kasmaz
+// cizim boyutunun siniri (yaklasik 1080p): Retina ve 4K ekranlarda, ozellikle tam ekranda oyun kasmasin. Tam ekranda olcu kutunun degil ekranin olcusudur.
 function oran() {
-  var w = Math.max(1, kutu.clientWidth), h = Math.max(1, kutu.clientHeight), d = window.devicePixelRatio || 1;
-  return Math.min(d, Math.max(1, Math.sqrt(2300000 / (w * h))));
+  var tamda = document.fullscreenElement || document.webkitFullscreenElement, w = Math.max(1, tamda ? innerWidth : kutu.clientWidth), h = Math.max(1, tamda ? innerHeight : kutu.clientHeight), d = window.devicePixelRatio || 1;
+  return Math.min(d, Math.max(0.5, Math.sqrt(2100000 / (w * h))));
 }
+function olcule() { if (oyun) oyun.Module.devicePixelRatio = oran(); }
+// tam ekrana girince ve cikinca: boyut yenilenir, tuslar oyuna doner; destekleyen tarayicida ESC tam ekrandan atmaz, oyunu duraklatir (cikmak icin basili tutulur)
+function tamDegisti() {
+  var tamda = document.fullscreenElement || document.webkitFullscreenElement; olcule(); setTimeout(olcule, 300); tuval.focus();
+  try { if (navigator.keyboard && navigator.keyboard.lock) { if (tamda) navigator.keyboard.lock(["Escape"]).catch(function () { }); else navigator.keyboard.unlock(); } } catch (h) { }
+}
+document.addEventListener("fullscreenchange", tamDegisti); document.addEventListener("webkitfullscreenchange", tamDegisti);
 
 async function parcalar() {
   var top = 0, inen = 0, cevap = [];
@@ -63,8 +70,8 @@ async function basla() {
 tuval.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 tuval.addEventListener("mousedown", function () { tuval.focus(); });
 window.addEventListener("keydown", function (e) { if ([" ", "ArrowUp", "ArrowDown", "Tab"].indexOf(e.key) >= 0) e.preventDefault(); });
-window.addEventListener("resize", function () { if (oyun) oyun.Module.devicePixelRatio = oran(); });
-document.getElementById("tam").onclick = function () { if (oyun) oyun.SetFullscreen(1); };
+window.addEventListener("resize", olcule);
+document.getElementById("tam").onclick = function () { this.blur(); if (oyun) { oyun.SetFullscreen(1); tuval.focus(); } };
 
 // menudeki CIKIS: oyunu kapatir, tam ekrandan cikar, kapagi ve "Oyuna don" dugmesini gosterir
 window.oyunKapat = function () {
