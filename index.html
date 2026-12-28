@@ -38,12 +38,15 @@
     return n;
   };
   function anaKur(c) {
-    var n = kazanc.call(c); n.gain.value = 0; bagla.call(n, c.destination); ana = new Gecis(c, n.gain, 0); ana.n = n;
+    var n = kazanc.call(c), yari = kazanc.call(c), tavan = c.createWaveShaper(), egri = new Float32Array(4097);
+    // ust uste binen gur sesler (patlama + muzik) 1'i asinca kesilip hisirdar: 0.8'e kadar ayni, ustu yumusakca yuvarlanir
+    for (var i = 0; i < 4097; i++) { var x = (i - 2048) / 2048 * 3, m = Math.abs(x); egri[i] = m <= 0.8 ? x : (x < 0 ? -1 : 1) * (0.8 + 0.19 * Math.tanh((m - 0.8) / 0.19)); }
+    tavan.curve = egri; yari.gain.value = 1 / 3; n.gain.value = 0; bagla.call(n, yari); bagla.call(yari, tavan); bagla.call(tavan, c.destination); ana = new Gecis(c, n.gain, 0); ana.n = n; ana.son = tavan;
     function ac() { if (c.state === "running") ana.git(kat, 0.5); } c.addEventListener("statechange", ac); ac();      // ilk tiklamada ses birden patlamasin
   }
   AudioNode.prototype.connect = function (d) { if (d instanceof AudioDestinationNode && this.context instanceof Asil) { if (!ana || ana.c !== this.context) anaKur(this.context); return bagla.call(this, ana.n); } return bagla.apply(this, arguments); };
   window.sesKat = function (hedef, sure) { kat = hedef; if (ana && ana.c.state === "running") ana.git(hedef, Math.max(0.01, sure)); };
-  window.sesKat.cikis = function () { return ana && ana.n; };      // olcum icin
+  window.sesKat.cikis = function () { return ana && ana.son; };      // olcum icin
 })();
 </script>
 <script>
