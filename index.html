@@ -20,7 +20,7 @@
 var tuval = document.getElementById("oyun"), kutu = document.getElementById("kutu"), ekran = document.getElementById("yukleme"), yuzde = document.getElementById("yuzde"), dolu = document.getElementById("dolu"), uyari = document.getElementById("uyari"), oyun = null;
 
 // GitHub'in dosya siniri icin veri dosyasi parcalanabilir; yayinlarken parca sayisi yazilir (0: tek dosya)
-var PARCA = 2, VERI = "Build_8/kutulus.data.unityweb", PAY = 0;
+var PARCA = 2, VERI = "Build_9/kutulus.data.unityweb", PAY = 0;
 
 function uyar(yazi) { uyari.textContent = yazi; uyari.style.display = "block"; }
 function ilerle(p) { p = Math.max(0, Math.min(1, p)); dolu.style.width = (p * 100).toFixed(1) + "%"; yuzde.textContent = "%" + Math.round(p * 100); }
@@ -52,8 +52,8 @@ async function basla() {
   var ayar = {
     arguments: [],
     dataUrl: VERI,
-    frameworkUrl: "Build_8/kutulus.framework.js.unityweb",
-    codeUrl: "Build_8/kutulus.wasm.unityweb",
+    frameworkUrl: "Build_9/kutulus.framework.js.unityweb",
+    codeUrl: "Build_9/kutulus.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "MRT",
     productName: "KUTULUS",
@@ -83,7 +83,7 @@ window.oyunKapat = function () {
 document.getElementById("don").onclick = function () { location.reload(); };
 
 var betik = document.createElement("script");
-betik.src = "Build_8/kutulus.loader.js";
+betik.src = "Build_9/kutulus.loader.js";
 betik.onerror = function () { uyar("Oyun dosyaları bulunamadı."); };
 betik.onload = function () { basla().catch(function (h) { uyar("Oyun açılamadı: " + (h.message || h)); }); };
 document.body.appendChild(betik);
