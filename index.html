@@ -17,10 +17,40 @@
   <div id="uyari"></div>
 </div>
 <script>
+// SES: Unity ses gucunu her karede basamak basamak degistirir; basamaklar citirti yapar, yuklemede kareler uzayinca kesik kesik duyulur.
+// Burada 1) ses motoruna biraz daha genis tampon istenir 2) guc degisimleri iki kare arasina yayilir 3) kisma ve acma (sesKat) kare hizindan bagimsiz yapilir.
+(function () {
+  var Asil = window.AudioContext || window.webkitAudioContext; if (!Asil) return;
+  function Ses(o) { try { return new Asil(Object.assign({ latencyHint: 0.04 }, o || {})); } catch (e) { return new Asil(); } }
+  Ses.prototype = Asil.prototype; window.AudioContext = window.webkitAudioContext = Ses;
+  var Taban = window.BaseAudioContext || Asil, kazanc = Taban.prototype.createGain, bagla = AudioNode.prototype.connect, ana = null, kat = 1;
+  // a -> b dogrusal gecis; su anki deger tarayiciya sorulmaz, hesaplanir (her tarayicida ayni)
+  function Gecis(ctx, p, ilk) { this.c = ctx; this.p = p; this.v0 = this.v1 = ilk; this.t0 = this.t1 = 0; }
+  Gecis.prototype.su = function (t) { return t >= this.t1 ? this.v1 : this.v0 + (this.v1 - this.v0) * Math.max(0, t - this.t0) / (this.t1 - this.t0); };
+  Gecis.prototype.git = function (v, sure) { var t = this.c.currentTime, a = this.su(t); this.p.cancelScheduledValues(t); this.p.setValueAtTime(a, t); this.p.linearRampToValueAtTime(v, t + sure); this.v0 = a; this.v1 = v; this.t0 = t; this.t1 = t + sure; };
+  Taban.prototype.createGain = function () {
+    var n = kazanc.call(this), p = n.gain, c = this, g = new Gecis(c, p, p.value), son = -1, dogal = Object.getOwnPropertyDescriptor(AudioParam.prototype, "value");
+    Object.defineProperty(p, "value", { configurable: true, get: function () { return g.v1; }, set: function (v) {
+      var t = c.currentTime; if (v === g.v1) return;
+      if (son < 0 || c.state !== "running") { p.cancelScheduledValues(0); dogal.set.call(p, v); g.v0 = g.v1 = v; g.t1 = 0; } else g.git(v, Math.min(0.1, Math.max(0.012, t - son)));
+      son = t;
+    } });
+    return n;
+  };
+  function anaKur(c) {
+    var n = kazanc.call(c); n.gain.value = 0; bagla.call(n, c.destination); ana = new Gecis(c, n.gain, 0); ana.n = n;
+    function ac() { if (c.state === "running") ana.git(kat, 0.5); } c.addEventListener("statechange", ac); ac();      // ilk tiklamada ses birden patlamasin
+  }
+  AudioNode.prototype.connect = function (d) { if (d instanceof AudioDestinationNode && this.context instanceof Asil) { if (!ana || ana.c !== this.context) anaKur(this.context); return bagla.call(this, ana.n); } return bagla.apply(this, arguments); };
+  window.sesKat = function (hedef, sure) { kat = hedef; if (ana && ana.c.state === "running") ana.git(hedef, Math.max(0.01, sure)); };
+  window.sesKat.cikis = function () { return ana && ana.n; };      // olcum icin
+})();
+</script>
+<script>
 var tuval = document.getElementById("oyun"), kutu = document.getElementById("kutu"), ekran = document.getElementById("yukleme"), yuzde = document.getElementById("yuzde"), dolu = document.getElementById("dolu"), uyari = document.getElementById("uyari"), oyun = null;
 
 // GitHub'in dosya siniri icin veri dosyasi parcalanabilir; yayinlarken parca sayisi yazilir (0: tek dosya)
-var PARCA = 2, VERI = "Build_9/kutulus.data.unityweb", PAY = 0;
+var PARCA = 2, VERI = "Build_10/kutulus.data.unityweb", PAY = 0;
 
 function uyar(yazi) { uyari.textContent = yazi; uyari.style.display = "block"; }
 function ilerle(p) { p = Math.max(0, Math.min(1, p)); dolu.style.width = (p * 100).toFixed(1) + "%"; yuzde.textContent = "%" + Math.round(p * 100); }
@@ -52,8 +82,8 @@ async function basla() {
   var ayar = {
     arguments: [],
     dataUrl: VERI,
-    frameworkUrl: "Build_9/kutulus.framework.js.unityweb",
-    codeUrl: "Build_9/kutulus.wasm.unityweb",
+    frameworkUrl: "Build_10/kutulus.framework.js.unityweb",
+    codeUrl: "Build_10/kutulus.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "MRT",
     productName: "KUTULUS",
@@ -83,7 +113,7 @@ window.oyunKapat = function () {
 document.getElementById("don").onclick = function () { location.reload(); };
 
 var betik = document.createElement("script");
-betik.src = "Build_9/kutulus.loader.js";
+betik.src = "Build_10/kutulus.loader.js";
 betik.onerror = function () { uyar("Oyun dosyaları bulunamadı."); };
 betik.onload = function () { basla().catch(function (h) { uyar("Oyun açılamadı: " + (h.message || h)); }); };
 document.body.appendChild(betik);
